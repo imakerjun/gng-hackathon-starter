@@ -33,7 +33,7 @@ export function HandoffLab() {
     <p className="lead">두 그룹이 한 기기를 번갈아 씁니다.<br/>한쪽이 만든 모양을 글로 설명하고, 다른 쪽이 그 글만 보고 다시 만듭니다.</p>
 
     {state.phase !== "compare" && <div className="group-switch" role="group" aria-label="화면을 볼 그룹 선택">
-      {(["a", "b"] as const).map((id) => <button key={id} className={group === id ? "selected" : "secondary"} aria-pressed={group === id} onClick={() => setGroup(id)}>{id.toUpperCase()} 그룹 화면 보기</button>)}
+      {(["a", "b"] as const).map((id) => <button key={id} className={group === id ? "fl-btn fl-btn--primary fl-btn--lg selected" : "fl-btn fl-btn--secondary fl-btn--lg secondary"} aria-pressed={group === id} onClick={() => setGroup(id)}>{id.toUpperCase()} 그룹 화면 보기</button>)}
     </div>}
 
     <section className="handoff-stage" aria-labelledby="handoff-stage-title">
@@ -50,7 +50,7 @@ export function HandoffLab() {
         <h3>{group.toUpperCase()} 그룹의 원본</h3>
         <Board tiles={view.ownOriginal!}/>
         <label className="document-label" htmlFor={`document-${group}`}>상대 그룹에게 건넬 설명</label>
-        <textarea id={`document-${group}`} maxLength={120} value={state.documents[group]} disabled={saved} onChange={(event) => act({ type: "document.set", group, text: event.target.value })}/>
+        <textarea className="fl-input" id={`document-${group}`} maxLength={120} value={state.documents[group]} disabled={saved} onChange={(event) => act({ type: "document.set", group, text: event.target.value })}/>
         <small>{state.documents[group].length}/120자</small>
       </>}
 
@@ -75,12 +75,12 @@ export function HandoffLab() {
       </>}
 
       {state.phase !== "compare" && <>
-        <button disabled={saved} onClick={() => act({ type: "group.ready", group })}>{saved ? `${group.toUpperCase()} 그룹 저장 완료` : actionLabel}</button>
+        <button className="fl-btn fl-btn--primary fl-btn--lg" disabled={saved} onClick={() => act({ type: "group.ready", group })}>{saved ? `${group.toUpperCase()} 그룹 저장 완료` : actionLabel}</button>
         <p className="handoff-next" role="status">{state.ready.length === 0 ? "저장하면 다른 그룹 차례입니다." : `${state.ready[0].toUpperCase()} 그룹 저장 완료. 이제 ${group.toUpperCase()} 그룹 차례입니다.`}</p>
       </>}
     </section>
 
-    {state.phase === "compare" && <section className="handoff-reflect"><h2>바로 고치지 말고 먼저 이야기해 보세요</h2><ol><li>같은 설명을 다르게 이해한 곳은 어디였나요?</li><li>만든 사람에게는 당연해서 쓰지 않은 것은 무엇이었나요?</li><li>다시 만든 사람이 새로 알아낸 기준은 무엇이었나요?</li></ol><button onClick={() => { setState(createHandoffState()); setGroup("a"); }}>처음부터 다시 하기</button></section>}
+    {state.phase === "compare" && <section className="handoff-reflect"><h2>바로 고치지 말고 먼저 이야기해 보세요</h2><ol><li>같은 설명을 다르게 이해한 곳은 어디였나요?</li><li>만든 사람에게는 당연해서 쓰지 않은 것은 무엇이었나요?</li><li>다시 만든 사람이 새로 알아낸 기준은 무엇이었나요?</li></ol><button className="fl-btn fl-btn--primary fl-btn--lg" onClick={() => { setState(createHandoffState()); setGroup("a"); }}>처음부터 다시 하기</button></section>}
     <footer>Gerald M. Weinberg가 공개한 “Tinkering With Toys”에서 영감을 얻어 만든 웹 게임</footer>
   </main>;
 }

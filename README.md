@@ -1,6 +1,6 @@
 # GNG Experiential Game Hackathon Starter
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/guersam/gng-hackathon-starter)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/imakerjun/gng-hackathon-starter)
 
 > 게임을 먼저 실행해 보려면 위 Deploy 버튼을 사용한다. 이 버튼은 항상 원본 starter를 배포한다. 코드를 수정할 참가자는 GitHub의 **Use this template**으로 자기 저장소를 만든 뒤, 아래 Wrangler 절차로 자기 Cloudflare 계정에 배포한다. Deploy 버튼으로 자기 저장소를 배포하려면 링크의 `url=` 값을 자기 GitHub 저장소 주소로 변경한다.
 
@@ -53,7 +53,7 @@ pnpm exec playwright install chromium
 pnpm test:browser
 ```
 
-테마는 [`index.html`](./index.html)의 `data-theme="paper"`를 `high-contrast`로 바꾸면 개발 서버에서 즉시 갱신된다. 새 preset 작성법과 중립 token 계약은 [테마 가이드](./docs/themes.md)에 있다.
+테마는 [`index.html`](./index.html)의 `data-theme="paper"`를 `high-contrast`로 바꾸면 개발 서버에서 즉시 갱신된다. 기본 `paper`는 [Folio(노션 디자인 시스템)](https://github.com/imakerjun/notion-design-system) 토큰·컴포넌트를 `--ui-*` 계약에 매핑한다. 새 preset 작성법과 중립 token 계약은 [테마 가이드](./docs/themes.md)에 있다.
 
 ## 다음 단계
 

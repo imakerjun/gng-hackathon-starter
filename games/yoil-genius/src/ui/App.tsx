@@ -156,6 +156,7 @@ function Entry({
           ))}
         </div>
         <button
+          className="fl-btn fl-btn--primary fl-btn--lg"
           onClick={() =>
             save({
               sessionId: created.sessionId,
@@ -184,33 +185,35 @@ function Entry({
           <label>
             이름
             <input
+              className="fl-input fl-input--lg"
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={24}
               autoFocus
             />
           </label>
-          <button onClick={act} disabled={!name.trim()}>
+          <button className="fl-btn fl-btn--primary fl-btn--lg" onClick={act} disabled={!name.trim()}>
             팀에 들어가기
           </button>
         </>
       ) : (
         <>
           <div className="entry-choice" role="group" aria-label="시작 방법">
-            <button className={entryMode === "practice" ? "selected" : "secondary"} onClick={() => setEntryMode("practice")}>혼자 2분 연습</button>
-            <button className={entryMode === "session" ? "selected" : "secondary"} onClick={() => setEntryMode("session")}>팀 세션 만들기</button>
+            <button className={entryMode === "practice" ? "fl-btn fl-btn--primary fl-btn--lg selected" : "fl-btn fl-btn--secondary fl-btn--lg secondary"} onClick={() => setEntryMode("practice")}>혼자 2분 연습</button>
+            <button className={entryMode === "session" ? "fl-btn fl-btn--primary fl-btn--lg selected" : "fl-btn fl-btn--secondary fl-btn--lg secondary"} onClick={() => setEntryMode("session")}>팀 세션 만들기</button>
           </div>
           {entryMode === "practice" ? <>
             <p className="supporting">2분 동안 9초 버튼과 날짜 문제를 혼자 해 봅니다. 연습 점수는 팀 순위에 나오지 않습니다.</p>
             <label>
               이름
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} autoFocus />
+              <input className="fl-input fl-input--lg" value={name} onChange={(e) => setName(e.target.value)} maxLength={24} autoFocus />
             </label>
-            <button className="practice-start" onClick={act} disabled={!name.trim()}>혼자 연습 시작</button>
+            <button className="fl-btn fl-btn--primary fl-btn--lg practice-start" onClick={act} disabled={!name.trim()}>혼자 연습 시작</button>
           </> : <><div className="split">
             <label>
               팀 수
               <input
+                className="fl-input fl-input--lg"
                 type="number"
                 min="1"
                 max="10"
@@ -221,6 +224,7 @@ function Entry({
             <label>
               팀 정원
               <select
+                className="fl-input fl-input--lg"
                 value={capacity}
                 onChange={(e) => setCapacity(+e.target.value)}
               >
@@ -249,7 +253,7 @@ function Entry({
               전체 동시 시작 — 모든 팀이 준비되면 함께 시작
             </label>
           </fieldset>
-          <button onClick={act} disabled={teams * capacity > 30}>
+          <button className="fl-btn fl-btn--primary fl-btn--lg" onClick={act} disabled={teams * capacity > 30}>
             세션 만들기
           </button>
           {teams * capacity > 30 && <p className="error" role="alert">참가자는 모두 30명까지 들어올 수 있습니다. 팀 수나 팀 정원을 줄여 주세요.</p>}
@@ -338,7 +342,7 @@ function Lobby({
         ))}
       </ul>
       {count === capacity && team.phase === "lobby" && (
-        <button onClick={() => socket?.command({ type: practice ? "practice.start" : "team.ready" })}>
+        <button className="fl-btn fl-btn--primary fl-btn--lg" onClick={() => socket?.command({ type: practice ? "practice.start" : "team.ready" })}>
           {practice ? "5초 뒤 연습 시작" : runMode === "team" ? "우리 팀 게임 시작" : "우리 팀 준비 완료"}
         </button>
       )}
@@ -402,7 +406,7 @@ function Play({
           <span>{remain.toFixed(1)}</span>
         </div>
         <button
-          className="duty"
+          className="fl-btn fl-btn--primary fl-btn--lg duty"
           disabled={pressed || team.phase === "paused"}
           onClick={() => socket?.command({ type: "duty.press", weekday: due })}
         >
@@ -476,7 +480,7 @@ function Play({
               </select></label>
             </div>
             <button
-              className="secondary"
+              className="fl-btn fl-btn--secondary fl-btn--lg secondary"
               onClick={() =>
                 socket?.command({
                   type: "challenge.start",
@@ -558,7 +562,7 @@ function Host({
         </button>
         <button onClick={download}>사건 기록 내려받기</button>
         <button
-          className="danger"
+          className="fl-btn fl-btn--danger fl-btn--lg danger"
           onClick={() => socket?.command({ type: "host.end" })}
         >
           세션 종료

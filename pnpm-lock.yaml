@@ -23,9 +23,6 @@ importers:
       '@experiential/ui-foundation':
         specifier: workspace:*
         version: link:packages/ui-foundation
-      '@fontsource/gothic-a1':
-        specifier: 5.3.0
-        version: 5.3.0
       react:
         specifier: 19.2.8
         version: 19.2.8
@@ -319,9 +316,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource/gothic-a1@5.3.0':
-    resolution: {integrity: sha512-0HmmE3YQgdcXkVZd/pRTw7MOc9PffY7tNrR/dovEGO00cno/4ImiHxEXdJoq80Bs2jC52wuvuFRcepJ38mksEw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1319,8 +1313,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.1':
     optional: true
-
-  '@fontsource/gothic-a1@5.3.0': {}
 
   '@img/colour@1.1.0': {}
 

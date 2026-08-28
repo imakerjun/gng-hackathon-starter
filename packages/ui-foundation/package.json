@@ -3,5 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { "./theme.css": "./src/theme.css", "./base.css": "./src/base.css" }
+  "exports": {
+    "./theme.css": "./src/theme.css",
+    "./base.css": "./src/base.css",
+    "./folio-components.css": "./src/folio-components.css",
+    "./folio-fonts.css": "./src/folio-fonts.css"
+  }
 }

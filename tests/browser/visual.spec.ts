@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const themes = {
-  paper: { canvas: "#f8f7f2", text: "#171816" },
+  paper: { canvas: "#f7f6f3", text: "#37352f" },
   "high-contrast": { canvas: "#ffffff", text: "#000000" },
 } as const;
 

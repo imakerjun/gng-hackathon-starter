@@ -3,6 +3,10 @@
   color: var(--ui-text);
   background: var(--ui-canvas);
   font-synthesis: none;
+  font-feature-settings: "ss03", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 * {
@@ -15,26 +19,36 @@ body {
   background: var(--ui-canvas);
 }
 
+::selection {
+  background: var(--fl-accent-100);
+  color: var(--fl-text);
+}
+
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
 button {
   min-height: var(--ui-control-min-size);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--ui-radius);
   background: var(--ui-action-primary);
   color: var(--ui-on-primary);
-  padding: 14px 18px;
-  font-weight: 800;
+  padding: 12px 16px;
+  font-size: var(--fl-text-md);
+  font-weight: var(--fl-weight-semibold);
   cursor: pointer;
 }
 
-button:disabled {
-  background: var(--ui-action-disabled);
-  color: var(--ui-on-disabled);
+button:disabled,
+.fl-btn:disabled,
+.fl-btn[aria-disabled="true"] {
+  background: var(--ui-action-disabled) !important;
+  color: var(--ui-on-disabled) !important;
+  border-color: transparent;
   cursor: not-allowed;
 }
 
@@ -48,27 +62,42 @@ a:focus-visible {
 }
 
 .lead {
-  font-size: 1.2rem;
-  line-height: 1.55;
+  font-size: var(--fl-text-lg);
+  line-height: var(--fl-leading-normal);
+  color: var(--ui-text-muted);
 }
 
 .supporting {
   color: var(--ui-text-muted);
-  font-size: 1.1rem;
-  line-height: 1.55;
+  font-size: var(--fl-text-md);
+  line-height: var(--fl-leading-normal);
 }
 
 .secondary {
   width: 100%;
   background: var(--ui-action-secondary);
   color: var(--ui-on-secondary);
+  border: 1px solid var(--ui-border-strong);
   margin-top: 10px;
 }
 
 footer {
   margin-top: 64px;
   color: var(--ui-text-muted);
-  font-size: 0.8rem;
+  font-size: var(--fl-text-xs);
+}
+
+.fl-btn,
+.fl-btn.fl-btn--lg {
+  min-height: var(--ui-control-min-size);
+  height: auto;
+}
+
+.fl-input,
+.fl-input.fl-input--lg,
+select.fl-input,
+textarea.fl-input {
+  min-height: var(--ui-control-min-size);
 }
 
 @media (prefers-reduced-motion: reduce) {
