@@ -7,6 +7,7 @@ import {
   formatTime,
   getElapsedTime,
   getRemainingTime,
+  getPatchCandidates,
   GLOSSARY_DATA,
   SCENARIO_CLUES,
   type PatchRoomState,
@@ -33,7 +34,7 @@ export function PatchRoom() {
   useEffect(() => {
     if (state.phase === "playing" || state.activeGlossaryLookup || state.activeWalkExchange) {
       const interval = setInterval(() => {
-        setState(prev => foldPatchRoom(prev, { type: "game.restart" } as any));
+        setState(prev => foldPatchRoom(prev, { type: "game.tick" }));
       }, 1000);
       return () => clearInterval(interval);
     }
@@ -244,11 +245,30 @@ function PlayingScreen({ state, act }: { state: PatchRoomState; act: (action: Pa
   
   const elapsed = getElapsedTime(state);
   const remaining = getRemainingTime(state);
+  
+  const currentPlayer = state.currentPlayerName || state.players[0]?.name || "";
 
   return (
     <div className="patch-room__playing">
       <header className="patch-room__game-header">
-        <h1>패치룸</h1>
+        <div className="patch-room__header-left">
+          <h1>패치룸</h1>
+          <div className="patch-room__player-switcher">
+            <label htmlFor="current-player">지금 이 폰의 주인공:</label>
+            <select
+              id="current-player"
+              className="fl-input"
+              value={currentPlayer}
+              onChange={(e) => act({ type: "view.switchPlayer", playerName: e.target.value })}
+            >
+              {state.players.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
         <div className="patch-room__timer">
           <span className="patch-room__timer-label">남은 시간:</span>
           <span className="patch-room__timer-value">{formatTime(remaining)}</span>
@@ -420,13 +440,69 @@ function WalkTool({ state, act }: { state: PatchRoomState; act: (action: PatchRo
             <strong>{state.activeWalkExchange!.playerBName}</strong>
           </p>
           <div className="patch-room__countdown">{remaining}초</div>
-          <p className="patch-room__instruction">
-            두 사람이 직접 만나 단서 카드를 하나씩 교환하세요.<br/>
-            교환이 끝나면 아래 버튼을 누르세요.
-          </p>
+          
+          <div className="patch-room__walk-exchange">
+            <div className="patch-room__walk-player">
+              <h4>{state.activeWalkExchange!.playerAName}의 단서 선택</h4>
+              {state.walkExchangeClues.playerA ? (
+                <p className="patch-room__selected-clue">✓ {state.walkExchangeClues.playerA.toUpperCase()} 선택됨</p>
+              ) : (
+                <select
+                  className="fl-input"
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      act({
+                        type: "walk.selectClue",
+                        playerName: state.activeWalkExchange!.playerAName,
+                        clueId: e.target.value,
+                      });
+                    }
+                  }}
+                  value=""
+                >
+                  <option value="">단서 선택...</option>
+                  {(state.clueDistribution[state.activeWalkExchange!.playerAName] || []).map((clueId) => (
+                    <option key={clueId} value={clueId}>
+                      {clueId.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            <div className="patch-room__walk-player">
+              <h4>{state.activeWalkExchange!.playerBName}의 단서 선택</h4>
+              {state.walkExchangeClues.playerB ? (
+                <p className="patch-room__selected-clue">✓ {state.walkExchangeClues.playerB.toUpperCase()} 선택됨</p>
+              ) : (
+                <select
+                  className="fl-input"
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      act({
+                        type: "walk.selectClue",
+                        playerName: state.activeWalkExchange!.playerBName,
+                        clueId: e.target.value,
+                      });
+                    }
+                  }}
+                  value=""
+                >
+                  <option value="">단서 선택...</option>
+                  {(state.clueDistribution[state.activeWalkExchange!.playerBName] || []).map((clueId) => (
+                    <option key={clueId} value={clueId}>
+                      {clueId.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          </div>
+
           <button
-            className="fl-btn fl-btn--primary"
+            className="fl-btn fl-btn--primary fl-btn--lg"
             onClick={() => act({ type: "walk.complete" })}
+            disabled={!state.walkExchangeClues.playerA || !state.walkExchangeClues.playerB}
           >
             교환 완료
           </button>
@@ -612,14 +688,21 @@ function BriefingPanel({ state, act }: { state: PatchRoomState; act: (action: Pa
             ))}
           </select>
 
-          <input
-            type="text"
-            className="fl-input"
-            value={newContent}
-            onChange={(e) => setNewContent(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleApplyPatch()}
-            placeholder="새 내용"
-          />
+          <div className="patch-room__patch-candidates">
+            <p><strong>새 내용 선택:</strong></p>
+            {getPatchCandidates(editingLine).map((candidate) => (
+              <label key={candidate} className="patch-room__patch-option">
+                <input
+                  type="radio"
+                  name="patch-candidate"
+                  value={candidate}
+                  checked={newContent === candidate}
+                  onChange={(e) => setNewContent(e.target.value)}
+                />
+                <span>{candidate}</span>
+              </label>
+            ))}
+          </div>
 
           <div className="patch-room__form-actions">
             <button
@@ -666,19 +749,23 @@ function BriefingPanel({ state, act }: { state: PatchRoomState; act: (action: Pa
 }
 
 function CluesPanel({ state }: { state: PatchRoomState }) {
+  const currentPlayer = state.currentPlayerName || state.players[0]?.name || "";
+  
   return (
     <div className="patch-room__clues">
       <h2>단서 카드</h2>
-      <p>각자 자기 단서만 보세요. Walk로만 교환할 수 있습니다.</p>
+      <p><strong>{currentPlayer}</strong>의 단서만 표시됩니다. Walk로만 교환할 수 있습니다.</p>
 
       {state.players.map((player) => {
         const clueIds = state.clueDistribution[player.name] || [];
+        const isCurrentPlayer = player.name === currentPlayer;
+        
         return (
-          <div key={player.name} className="patch-room__player-clues fl-card">
-            <h3>{player.name}의 단서</h3>
+          <div key={player.name} className={`patch-room__player-clues fl-card ${isCurrentPlayer ? "current" : "sealed"}`}>
+            <h3>{player.name}의 단서 {isCurrentPlayer ? "(나)" : "(밀봉)"}</h3>
             {clueIds.length === 0 ? (
               <p>단서가 없습니다.</p>
-            ) : (
+            ) : isCurrentPlayer ? (
               <ul>
                 {clueIds.map((clueId) => {
                   const clue = getClueById(clueId);
@@ -703,6 +790,13 @@ function CluesPanel({ state }: { state: PatchRoomState }) {
                   );
                 })}
               </ul>
+            ) : (
+              <div className="patch-room__sealed-clues">
+                <p className="patch-room__sealed-hint">이 플레이어의 단서는 밀봉되어 있습니다.</p>
+                <p className="patch-room__sealed-ids">
+                  단서 ID: {clueIds.map(id => id.toUpperCase()).join(", ")}
+                </p>
+              </div>
             )}
           </div>
         );

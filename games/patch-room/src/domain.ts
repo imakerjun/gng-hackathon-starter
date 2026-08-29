@@ -69,10 +69,14 @@ export interface PatchRoomState {
   players: Player[];
   clueDistribution: Record<string, string[]>; // playerName -> clueIds
   
+  // Current viewer (for hiding sealed clues)
+  currentPlayerName: string | null;
+  
   glossary: Record<string, GlossaryEntry>;
   activeGlossaryLookup: GlossaryLookup | null;
   
   activeWalkExchange: WalkExchange | null;
+  walkExchangeClues: { playerA: string | null; playerB: string | null };
   walkCooldownUntil: number;
   
   talkMessages: TalkMessage[];
@@ -93,11 +97,14 @@ export type PatchRoomAction =
   | { type: "setup.start" }
   | { type: "onboarding.next" }
   | { type: "onboarding.skip" }
+  | { type: "view.switchPlayer"; playerName: string }
   | { type: "glossary.lookup"; term: string; playerName: string }
   | { type: "walk.start"; playerAName: string; playerBName: string }
+  | { type: "walk.selectClue"; playerName: string; clueId: string }
   | { type: "walk.complete" }
   | { type: "talk.post"; playerName: string; message: string }
   | { type: "patch.apply"; playerName: string; lineNumber: number; newContent: string }
+  | { type: "game.tick" }
   | { type: "game.restart" };
 
 // ============================================================================
@@ -213,11 +220,13 @@ export function createPatchRoomState(): PatchRoomState {
     
     players: [],
     clueDistribution: {},
+    currentPlayerName: null,
     
     glossary,
     activeGlossaryLookup: null,
     
     activeWalkExchange: null,
+    walkExchangeClues: { playerA: null, playerB: null },
     walkCooldownUntil: 0,
     
     talkMessages: [],
@@ -306,6 +315,14 @@ export function decidePatchRoom(
       return { ok: true };
     }
     
+    case "view.switchPlayer": {
+      if (!state.players.some(p => p.name === action.playerName)) {
+        return { ok: false, code: "player_not_found", message: "참가자를 찾을 수 없습니다." };
+      }
+      
+      return { ok: true };
+    }
+    
     case "glossary.lookup": {
       if (state.phase !== "playing") {
         return { ok: false, code: "invalid_phase", message: "게임 중에만 용어를 찾을 수 있습니다." };
@@ -350,9 +367,32 @@ export function decidePatchRoom(
       return { ok: true };
     }
     
+    case "walk.selectClue": {
+      if (!state.activeWalkExchange) {
+        return { ok: false, code: "no_walk", message: "진행 중인 Walk가 없습니다." };
+      }
+      
+      const walk = state.activeWalkExchange;
+      if (action.playerName !== walk.playerAName && action.playerName !== walk.playerBName) {
+        return { ok: false, code: "not_participant", message: "이 Walk의 참여자가 아닙니다." };
+      }
+      
+      const playerClues = state.clueDistribution[action.playerName] || [];
+      if (!playerClues.includes(action.clueId)) {
+        return { ok: false, code: "clue_not_owned", message: "이 단서를 가지고 있지 않습니다." };
+      }
+      
+      return { ok: true };
+    }
+    
     case "walk.complete": {
       if (!state.activeWalkExchange) {
         return { ok: false, code: "no_walk", message: "진행 중인 Walk가 없습니다." };
+      }
+      
+      // Check that both players selected clues
+      if (!state.walkExchangeClues.playerA || !state.walkExchangeClues.playerB) {
+        return { ok: false, code: "clues_not_selected", message: "두 사람 모두 단서를 선택해야 합니다." };
       }
       
       return { ok: true };
@@ -393,6 +433,11 @@ export function decidePatchRoom(
         return { ok: false, code: "empty_content", message: "내용을 입력해 주세요." };
       }
       
+      return { ok: true };
+    }
+    
+    case "game.tick": {
+      // Always allowed - this just advances time
       return { ok: true };
     }
     
@@ -460,6 +505,16 @@ export function foldPatchRoom(state: PatchRoomState, action: PatchRoomAction): P
         timestamp: now,
         details: "게임 시작",
       });
+      
+      // Set first player as current viewer
+      if (next.players.length > 0 && !next.currentPlayerName) {
+        next.currentPlayerName = next.players[0].name;
+      }
+      break;
+    }
+    
+    case "view.switchPlayer": {
+      next.currentPlayerName = action.playerName;
       break;
     }
     
@@ -487,6 +542,7 @@ export function foldPatchRoom(state: PatchRoomState, action: PatchRoomAction): P
         startedAt: now,
         expiresAt: now + WALK_DURATION,
       };
+      next.walkExchangeClues = { playerA: null, playerB: null };
       
       next.activityLog.push({
         type: "walk_start",
@@ -496,8 +552,39 @@ export function foldPatchRoom(state: PatchRoomState, action: PatchRoomAction): P
       break;
     }
     
+    case "walk.selectClue": {
+      if (next.activeWalkExchange) {
+        const isPlayerA = action.playerName === next.activeWalkExchange.playerAName;
+        if (isPlayerA) {
+          next.walkExchangeClues.playerA = action.clueId;
+        } else {
+          next.walkExchangeClues.playerB = action.clueId;
+        }
+      }
+      break;
+    }
+    
     case "walk.complete": {
+      if (next.activeWalkExchange && next.walkExchangeClues.playerA && next.walkExchangeClues.playerB) {
+        const walk = next.activeWalkExchange;
+        const clueA = next.walkExchangeClues.playerA;
+        const clueB = next.walkExchangeClues.playerB;
+        
+        // Transfer clues
+        const playerAClues = next.clueDistribution[walk.playerAName] || [];
+        const playerBClues = next.clueDistribution[walk.playerBName] || [];
+        
+        // Remove clues from original owners
+        next.clueDistribution[walk.playerAName] = playerAClues.filter(id => id !== clueA);
+        next.clueDistribution[walk.playerBName] = playerBClues.filter(id => id !== clueB);
+        
+        // Add clues to new owners
+        next.clueDistribution[walk.playerAName].push(clueB);
+        next.clueDistribution[walk.playerBName].push(clueA);
+      }
+      
       next.activeWalkExchange = null;
+      next.walkExchangeClues = { playerA: null, playerB: null };
       next.walkCooldownUntil = now + WALK_COOLDOWN;
       
       next.activityLog.push({
@@ -563,27 +650,33 @@ export function foldPatchRoom(state: PatchRoomState, action: PatchRoomAction): P
       break;
     }
     
+    case "game.tick": {
+      // This is the only place where time-based state changes happen
+      
+      // Check if time expired
+      if (next.phase === "playing" && !next.completedAt && now >= next.startedAt + next.gameDurationMs) {
+        next.completedAt = now;
+        next.phase = "debrief";
+      }
+      
+      // Complete glossary lookup
+      if (next.activeGlossaryLookup && now >= next.activeGlossaryLookup.completesAt) {
+        next.glossary[next.activeGlossaryLookup.term].unlocked = true;
+        next.activeGlossaryLookup = null;
+      }
+      
+      // Expire walk
+      if (next.activeWalkExchange && now >= next.activeWalkExchange.expiresAt) {
+        next.activeWalkExchange = null;
+        next.walkExchangeClues = { playerA: null, playerB: null };
+        next.walkCooldownUntil = now + WALK_COOLDOWN;
+      }
+      break;
+    }
+    
     case "game.restart": {
       return createPatchRoomState();
     }
-  }
-  
-  // Check if time expired
-  if (next.phase === "playing" && !next.completedAt && now >= next.startedAt + next.gameDurationMs) {
-    next.completedAt = now;
-    next.phase = "debrief";
-  }
-  
-  // Complete glossary lookup
-  if (next.activeGlossaryLookup && now >= next.activeGlossaryLookup.completesAt) {
-    next.glossary[next.activeGlossaryLookup.term].unlocked = true;
-    next.activeGlossaryLookup = null;
-  }
-  
-  // Expire walk
-  if (next.activeWalkExchange && now >= next.activeWalkExchange.expiresAt) {
-    next.activeWalkExchange = null;
-    next.walkCooldownUntil = now + WALK_COOLDOWN;
   }
   
   return next;
@@ -610,4 +703,42 @@ export function getRemainingTime(state: PatchRoomState): number {
   if (state.phase !== "playing") return state.gameDurationMs;
   const elapsed = getElapsedTime(state);
   return Math.max(0, state.gameDurationMs - elapsed);
+}
+
+export function getPatchCandidates(lineNumber: number): string[] {
+  // For each editable line, provide 3-4 choices including the correct one
+  const candidates: Record<number, string[]> = {
+    4: [
+      "- 배포 준비",
+      "- 14:23 배포 시작",
+      "- 14:20 배포 계획",
+      "- 배포 시작 예정",
+    ],
+    5: [
+      "- 문제 발생",
+      "- 14:25 헬스체크 실패, 14:26 로그인 불가",
+      "- 14:25 문제 감지",
+      "- 장애 발생",
+    ],
+    6: [
+      "- 복구 완료",
+      "- 14:30 캐시 재시작, 14:32 롤백, 14:35 복구",
+      "- 14:35 복구 시작",
+      "- 롤백 및 복구",
+    ],
+    8: [
+      "원인: 미상",
+      "원인: DB 쿼리 타임아웃",
+      "원인: 서버 과부하",
+      "원인: 네트워크 장애",
+    ],
+    9: [
+      "조치: 미상",
+      "조치: 쿼리 최적화 후 재배포",
+      "조치: 서버 재시작",
+      "조치: 롤백 후 대기",
+    ],
+  };
+  
+  return candidates[lineNumber] || [BROKEN_BRIEFING[lineNumber]];
 }

@@ -214,14 +214,37 @@
 .patch-room__game-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 1rem;
   padding-bottom: 1rem;
   border-bottom: 2px solid var(--ui-border);
+  flex-wrap: wrap;
+}
+
+.patch-room__header-left {
+  flex: 1;
+  min-width: 200px;
 }
 
 .patch-room__game-header h1 {
   font-size: 1.5rem;
-  margin: 0;
+  margin: 0 0 0.5rem 0;
+}
+
+.patch-room__player-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.patch-room__player-switcher label {
+  font-size: 0.75rem;
+  color: var(--ui-text-muted);
+  font-weight: 600;
+}
+
+.patch-room__player-switcher select {
+  max-width: 200px;
 }
 
 .patch-room__timer {
@@ -390,6 +413,40 @@
   font-size: 0.875rem;
 }
 
+.patch-room__walk-exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  background: var(--ui-surface-tertiary);
+  border-radius: 0.5rem;
+}
+
+.patch-room__walk-player h4 {
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+  color: var(--ui-text-secondary);
+}
+
+.patch-room__selected-clue {
+  padding: 0.75rem;
+  background: var(--fl-success-bg);
+  color: var(--fl-success);
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .patch-room__walk-exchange {
+    flex-direction: row;
+  }
+  
+  .patch-room__walk-player {
+    flex: 1;
+  }
+}
+
 /* Briefing Panel */
 .patch-room__briefing {
   display: flex;
@@ -499,6 +556,50 @@
   color: var(--ui-text-secondary);
 }
 
+.patch-room__patch-candidates {
+  margin: 1rem 0;
+}
+
+.patch-room__patch-candidates > p {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.patch-room__patch-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  background: var(--ui-surface-secondary);
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.patch-room__patch-option:hover {
+  background: var(--ui-surface-tertiary);
+}
+
+.patch-room__patch-option:has(input:checked) {
+  border-color: var(--ui-action-primary);
+  background: var(--fl-info-bg);
+}
+
+.patch-room__patch-option input[type="radio"] {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  cursor: pointer;
+}
+
+.patch-room__patch-option span {
+  flex: 1;
+  line-height: 1.5;
+}
+
 /* Clues Panel */
 .patch-room__clues {
   display: flex;
@@ -529,6 +630,14 @@
   border-radius: 0.5rem;
 }
 
+.patch-room__player-clues.current {
+  border: 2px solid var(--ui-action-primary);
+}
+
+.patch-room__player-clues.sealed {
+  opacity: 0.6;
+}
+
 .patch-room__player-clues li.locked {
   background: var(--ui-surface-tertiary);
   opacity: 0.7;
@@ -544,6 +653,23 @@
   margin-top: 0.5rem;
   color: var(--fl-warning);
   font-weight: 600;
+}
+
+.patch-room__sealed-clues {
+  padding: 1rem;
+  text-align: center;
+}
+
+.patch-room__sealed-hint {
+  color: var(--ui-text-muted);
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+
+.patch-room__sealed-ids {
+  font-family: monospace;
+  font-size: 0.875rem;
+  color: var(--ui-text-secondary);
 }
 
 /* Debrief Screen */
