@@ -26,6 +26,7 @@
   "dependencies": {
     "@experiential/game-handoff-lab": "workspace:*",
     "@experiential/game-yoil-genius": "workspace:*",
+    "@experiential/game-patch-room": "workspace:*",
     "@experiential/simulation-kit": "workspace:*",
     "@experiential/ui-foundation": "workspace:*",
     "@cloudflare/vite-plugin": "1.51.3",

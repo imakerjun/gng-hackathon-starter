@@ -1,20 +1,66 @@
-# GNG Experiential Game Hackathon Starter
+# 패치룸 (Patch Room) - GNG Walk & Talk 해커톤
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/imakerjun/gng-hackathon-starter)
 
-> 게임을 먼저 실행해 보려면 위 Deploy 버튼을 사용한다. 이 버튼은 항상 원본 starter를 배포한다. 코드를 수정할 참가자는 GitHub의 **Use this template**으로 자기 저장소를 만든 뒤, 아래 Wrangler 절차로 자기 Cloudflare 계정에 배포한다. Deploy 버튼으로 자기 저장소를 배포하려면 링크의 `url=` 값을 자기 GitHub 저장소 주소로 변경한다.
+> **패치룸**은 3~5명이 각자 다른 밀봉 단서를 모아 깨진 브리핑을 복원하는 협업 게임입니다.
+> Walk & Talk 도구(용어사전, Walk, Talk, Patch)를 전략적으로 사용해 20분 안에 브리핑을 복원하세요.
 
-서로 전혀 다른 체험형 게임을 90분 안에 플레이→수정→재플레이하기 위한 pnpm 워크스페이스다. `요일 천재`는 서버 권위 실시간 게임 예제이고, `Handoff Lab`은 만들기→문서→인수인계→재구성의 턴제 예제다.
+## 게임 방법
 
-```text
-games/                    직접 플레이하고 바꿀 두 기준 게임
-packages/simulation-kit   플랫폼과 무관한 게임 계약
-packages/ui-foundation    공통 CSS base와 중립 테마 토큰
-src/worker                요일 천재용 Cloudflare Worker·SQLite DO
-tests/                    도메인·Worker·브라우저 검사
-```
+### 준비
+1. 한 기기에서 `/`를 엽니다 (모바일 권장)
+2. 참가자 이름을 입력합니다 (1~5명)
+3. 게임을 시작하면 단서가 자동으로 분배됩니다
 
-사전 과제에서는 코드를 바꾸지 않아도 된다. `/`에서 두 게임을 열고 자기 Cloudflare 계정의 설치→검사→배포→smoke 전체 경로를 확인한다. 세션에서는 더 가까운 게임을 직접 개조하거나 복사해 새 게임으로 추가할 수 있다. 두 경로는 [기준 게임에서 내 게임 시작하기](./docs/games/modify-a-game.md)에 있다.
+### 게임 진행
+- **제한 시간**: 20분
+- **목표**: 깨진 브리핑의 모든 줄을 정확하게 복원
+- **규칙**: 자기 단서는 다른 사람에게 보여주지 마세요
+
+### 사용 가능한 도구
+
+#### 📚 용어사전
+- 전문 용어의 뜻을 찾아봅니다
+- 소요 시간: 15초
+- 일부 단서는 용어를 찾아야 읽을 수 있습니다
+
+#### 🚶 Walk
+- 두 사람이 단서 카드를 하나씩 교환합니다
+- 시간: 90초
+- 쿨다운: 60초
+- 직접 만나서 카드를 교환하세요
+
+#### 💬 Talk
+- 짧은 메시지를 공개 게시판에 씁니다
+- 최대 길이: 24자
+- 쿨다운: 30초
+
+#### 🔧 Patch
+- 브리핑의 한 줄을 수정합니다
+- 잘못된 패치도 기록되지만 게임은 계속됩니다
+- 모든 줄이 정확해지면 승리!
+
+## 왜 이 게임인가?
+
+이 게임은 해커톤 심사 기준 5가지를 충족하도록 설계되었습니다:
+
+1. **도구 숙련도 (5점)**: Walk, Talk, 용어사전, Patch를 실제로 사용해야만 해결 가능
+2. **자연스러운 병목 (5점)**: 시간과 쿨다운 제약으로 역할 분담이 자연스럽게 발생
+3. **협업 패턴 분석 (5점)**: 게임 후 타임라인으로 도구 사용 패턴과 병목 지점 확인 가능
+4. **쉬운 온보딩 (5점)**: 4단계 가이드로 5분 안에 게임 이해 가능
+5. **병렬 플레이 (5점)**: 방마다 독립 세션, 정보 유출 불가능
+
+## 해커톤 운영 계획 (30명, 2개 방)
+
+### 방별 설정
+- 각 방에서 3~5명씩 팀 구성
+- 팀마다 한 기기에서 게임 진행
+- 방 1: 3팀 (5명, 5명, 5명)
+- 방 2: 3팀 (5명, 5명, 5명)
+
+### 비상 대응
+- 기기 부족 시: 종이로 단서 카드를 나눠주고 한 기기로 도구만 사용
+- 네트워크 문제 시: 로컬 실행 (빌드 불필요)
 
 ## 내 저장소 만들기
 
@@ -24,46 +70,115 @@ tests/                    도메인·Worker·브라우저 검사
 
 starter 자체에 변경을 제안하려는 경우에만 fork한다.
 
-## 사전 준비와 배포
+## 배포 및 실행
 
-Node.js 22+, pnpm 11+, Git, 무료 Cloudflare 계정이 필요하다. Corepack을 쓸 수 있으면 `corepack enable`로 저장소가 고정한 pnpm 버전을 사용한다.
+### 로컬 실행 (권장)
+
+Node.js 22+, pnpm 11+가 필요합니다.
 
 ```bash
-# 위에서 만든 자기 저장소를 복제한다.
+# 저장소 복제
 git clone https://github.com/<내-계정>/<내-저장소>.git
 cd <내-저장소>
+
+# 의존성 설치
 pnpm install --frozen-lockfile
+
+# 개발 서버 실행
+pnpm dev
+```
+
+브라우저에서 `http://localhost:5173`을 열면 게임을 바로 시작할 수 있습니다.
+
+### Cloudflare 배포 (선택)
+
+무료 Cloudflare 계정이 필요합니다.
+
+```bash
+# 타입체크 및 빌드
 pnpm check
+
+# Cloudflare 로그인
 pnpm exec wrangler login
+
+# 배포
 pnpm deploy
+
+# 배포 확인
 pnpm smoke -- https://내-배포-주소.workers.dev
 ```
 
-배포 뒤 `/`는 두 기준 게임의 선택 화면이다. `/yoil`에서 요일 천재를 혼자 연습하거나 팀 세션을 만들고, `/handoff`에서 Handoff Lab을 바로 플레이한다. 30명 연결은 필요할 때 `pnpm load -- <주소>`로 확인한다.
+### 모바일에서 테스트
 
-사전 준비는 `pnpm check` → `pnpm deploy` → `pnpm smoke -- <배포 주소>`와 혼자 연습 완료까지다. 계정·권한·실시간 연결 문제는 [사전 배포 확인과 문제 해결](./docs/workshop/prerequisite.md)에서 확인한다.
-
-## 개발
+로컬 네트워크에서 모바일 테스트:
 
 ```bash
-pnpm install --frozen-lockfile
 pnpm dev
+# 같은 WiFi의 모바일에서 http://<내-PC-IP>:5173 접속
+```
+
+## 게임 구조
+
+```text
+games/patch-room/         패치룸 게임
+  src/
+    domain.ts            게임 로직과 상태 관리
+    PatchRoom.tsx        React UI 컴포넌트
+    styles.css           모바일 최적화 스타일
+    
+packages/simulation-kit  게임 manifest 인터페이스
+packages/ui-foundation   공통 CSS 토큰과 컴포넌트
+```
+
+## 개발 가이드
+
+### 게임 규칙 수정
+
+`games/patch-room/src/domain.ts`에서:
+- `GLOSSARY_DATA`: 용어사전 내용
+- `SCENARIO_CLUES`: 단서 카드
+- `BROKEN_BRIEFING`: 초기 깨진 브리핑
+- `CORRECT_BRIEFING`: 정답 브리핑
+- `CORRECT_PATCHES`: 정답 패치 목록
+
+### UI 수정
+
+`games/patch-room/src/PatchRoom.tsx`에서:
+- 온보딩 단계 내용
+- 도구 UI
+- 디브리프 질문
+
+### 스타일 수정
+
+`games/patch-room/src/styles.css`에서:
+- 모바일 최적화 레이아웃
+- 터치 타겟 크기
+- 색상 및 간격
+
+### 시간 조정
+
+`domain.ts`의 상수:
+- `GLOSSARY_LOOKUP_DURATION`: 용어사전 조회 시간 (기본 15초)
+- `WALK_DURATION`: Walk 교환 시간 (기본 90초)
+- `WALK_COOLDOWN`: Walk 재사용 대기 (기본 60초)
+- `TALK_COOLDOWN`: Talk 재사용 대기 (기본 30초)
+- `TALK_MAX_LENGTH`: Talk 최대 글자 수 (기본 24자)
+- `gameDurationMs`: 게임 제한 시간 (기본 20분)
+
+## 테스트
+
+```bash
+# 타입 체크
+pnpm typecheck
+
+# 전체 검사
 pnpm check
+
+# 브라우저 테스트
 pnpm exec playwright install chromium
 pnpm test:browser
 ```
 
-테마는 [`index.html`](./index.html)의 `data-theme="paper"`를 `high-contrast`로 바꾸면 개발 서버에서 즉시 갱신된다. 기본 `paper`는 [Folio(노션 디자인 시스템)](https://github.com/imakerjun/notion-design-system) 토큰·컴포넌트를 `--ui-*` 계약에 매핑한다. 새 preset 작성법과 중립 token 계약은 [테마 가이드](./docs/themes.md)에 있다.
+## 라이선스
 
-## 다음 단계
-
-- [기준 게임을 개조하거나 새 게임으로 추가하기](./docs/games/modify-a-game.md)
-- [공통 테마 바꾸기](./docs/themes.md)
-- [사전 배포 확인과 문제 해결](./docs/workshop/prerequisite.md)
-
-설계 근거가 필요할 때만 읽는 참고자료:
-
-- [제품·플랫폼 계약](./PRODUCT.md)
-- [아키텍처 결정과 검증](./docs/architecture/README.md)
-
-코드는 [MIT License](./LICENSE)로 제공한다. Game concept courtesy of [김창준 (June Kim)](https://x.com/cjunekim).
+코드는 [MIT License](./LICENSE)로 제공됩니다.

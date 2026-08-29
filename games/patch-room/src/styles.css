@@ -1,0 +1,804 @@
+/* Patch Room Styles - Mobile First */
+
+.patch-room {
+  min-height: 100vh;
+  padding: 1rem;
+  max-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .patch-room {
+    padding: 2rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+}
+
+/* Error Message */
+.patch-room__error {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ui-error-bg);
+  color: var(--ui-error-text);
+  padding: 1rem 1.5rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px var(--ui-shadow-light);
+  z-index: 1000;
+  max-width: 90%;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Setup Screen */
+.patch-room__setup {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.patch-room__setup header {
+  text-align: center;
+}
+
+.patch-room__setup h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--ui-text-primary);
+}
+
+.patch-room__setup .lead {
+  font-size: 1.125rem;
+  color: var(--ui-text-secondary);
+}
+
+.patch-room__players {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.patch-room__player-input {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.patch-room__player-input .fl-input {
+  flex: 1;
+}
+
+.patch-room__player-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.patch-room__player-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--ui-surface-secondary);
+  border-radius: 0.5rem;
+}
+
+.patch-room__start {
+  text-align: center;
+}
+
+.patch-room__hint {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--ui-text-secondary);
+}
+
+/* Onboarding Screen */
+.patch-room__onboarding {
+  display: flex;
+  flex-direction: column;
+  min-height: 80vh;
+}
+
+.patch-room__onboarding-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.patch-room__step-indicator {
+  font-size: 0.875rem;
+  color: var(--ui-text-secondary);
+  font-weight: 600;
+}
+
+.patch-room__onboarding h2 {
+  font-size: 1.75rem;
+  color: var(--ui-text-primary);
+}
+
+.patch-room__step-content {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.patch-room__tool-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.patch-room__tool-list li {
+  padding: 1rem;
+  background: var(--ui-surface-secondary);
+  border-radius: 0.5rem;
+}
+
+.patch-room__warning {
+  padding: 1rem;
+  background: var(--fl-warning-bg);
+  border-left: 4px solid var(--fl-warning);
+  border-radius: 0.25rem;
+  margin-top: 1rem;
+}
+
+.patch-room__clue-distribution {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+@media (min-width: 768px) {
+  .patch-room__clue-distribution {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+.patch-room__clue-count {
+  font-weight: 600;
+  color: var(--ui-primary);
+  margin: 0.5rem 0;
+}
+
+.patch-room__clue-ids {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.patch-room__clue-ids li {
+  padding: 0.25rem 0.5rem;
+  background: var(--ui-surface-tertiary);
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  font-family: monospace;
+}
+
+.patch-room__instruction {
+  padding: 1rem;
+  background: var(--fl-info-bg);
+  border-radius: 0.5rem;
+  margin-top: 1rem;
+}
+
+.patch-room__onboarding-actions {
+  display: flex;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ui-border);
+}
+
+.patch-room__onboarding-actions button:last-child {
+  flex: 1;
+}
+
+/* Playing Screen */
+.patch-room__playing {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.patch-room__game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--ui-border);
+  flex-wrap: wrap;
+}
+
+.patch-room__header-left {
+  flex: 1;
+  min-width: 200px;
+}
+
+.patch-room__game-header h1 {
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.patch-room__player-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.patch-room__player-switcher label {
+  font-size: 0.75rem;
+  color: var(--ui-text-muted);
+  font-weight: 600;
+}
+
+.patch-room__player-switcher select {
+  max-width: 200px;
+}
+
+.patch-room__timer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.patch-room__timer-label {
+  font-size: 0.75rem;
+  color: var(--ui-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.patch-room__timer-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-family: monospace;
+  color: var(--ui-primary);
+}
+
+.patch-room__tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--ui-border);
+  overflow-x: auto;
+}
+
+.patch-room__tabs button {
+  padding: 0.75rem 1.5rem;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ui-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.patch-room__tabs button.active {
+  color: var(--ui-primary);
+  border-bottom-color: var(--ui-primary);
+}
+
+.patch-room__tabs button:hover {
+  color: var(--ui-text-primary);
+}
+
+.patch-room__content {
+  padding: 1rem 0;
+}
+
+/* Tools Panel */
+.patch-room__tools {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.patch-room__tool {
+  padding: 1.5rem;
+}
+
+.patch-room__tool h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.patch-room__tool > p {
+  color: var(--ui-text-secondary);
+  margin-bottom: 1rem;
+}
+
+.patch-room__tool-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .patch-room__tool-form {
+    flex-direction: row;
+    align-items: center;
+  }
+  
+  .patch-room__tool-form .fl-input {
+    flex: 1;
+  }
+  
+  .patch-room__tool-form small {
+    order: -1;
+  }
+}
+
+.patch-room__tool-active,
+.patch-room__tool-cooldown {
+  padding: 1.5rem;
+  background: var(--ui-surface-tertiary);
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+.patch-room__countdown {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ui-primary);
+  font-family: monospace;
+  margin: 1rem 0;
+}
+
+.patch-room__glossary-result {
+  margin-top: 1rem;
+  padding: 1rem;
+}
+
+.patch-room__glossary-unlocked {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ui-border);
+}
+
+.patch-room__glossary-unlocked h4 {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ui-text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.patch-room__glossary-unlocked p {
+  margin: 0.5rem 0;
+  font-size: 0.875rem;
+}
+
+.patch-room__talk-board {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ui-border);
+}
+
+.patch-room__talk-board h4 {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ui-text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.patch-room__talk-board ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.patch-room__talk-board li {
+  padding: 0.75rem;
+  background: var(--ui-surface-tertiary);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.patch-room__walk-exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  background: var(--ui-surface-tertiary);
+  border-radius: 0.5rem;
+}
+
+.patch-room__walk-player h4 {
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+  color: var(--ui-text-secondary);
+}
+
+.patch-room__selected-clue {
+  padding: 0.75rem;
+  background: var(--fl-success-bg);
+  color: var(--fl-success);
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .patch-room__walk-exchange {
+    flex-direction: row;
+  }
+  
+  .patch-room__walk-player {
+    flex: 1;
+  }
+}
+
+/* Briefing Panel */
+.patch-room__briefing {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.patch-room__briefing-content {
+  padding: 1.5rem;
+  font-family: monospace;
+}
+
+.patch-room__briefing-line {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.patch-room__briefing-line:hover {
+  background: var(--ui-surface-tertiary);
+}
+
+.patch-room__briefing-line.editing {
+  background: var(--fl-info-bg);
+  border: 2px solid var(--ui-action-primary);
+}
+
+.patch-room__line-number {
+  flex-shrink: 0;
+  width: 2rem;
+  color: var(--ui-text-secondary);
+  text-align: right;
+  user-select: none;
+}
+
+.patch-room__line-content {
+  flex: 1;
+  color: var(--ui-text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.patch-room__patch-form {
+  padding: 1.5rem;
+}
+
+.patch-room__patch-form h3 {
+  margin-bottom: 0.5rem;
+}
+
+.patch-room__patch-form > p {
+  color: var(--ui-text-secondary);
+  margin-bottom: 1rem;
+}
+
+.patch-room__form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.patch-room__form-actions button:last-child {
+  flex: 1;
+}
+
+.patch-room__patch-history {
+  padding: 1.5rem;
+  background: var(--ui-surface-secondary);
+  border-radius: 0.5rem;
+}
+
+.patch-room__patch-history h3 {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+.patch-room__patch-history ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.patch-room__patch-history li {
+  padding: 0.75rem;
+  background: var(--ui-surface-primary);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.patch-room__patch-history li.correct {
+  border-left: 4px solid var(--fl-success);
+}
+
+.patch-room__patch-history li.wrong {
+  border-left: 4px solid var(--fl-danger);
+}
+
+.patch-room__patch-history small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ui-text-secondary);
+}
+
+.patch-room__patch-candidates {
+  margin: 1rem 0;
+}
+
+.patch-room__patch-candidates > p {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.patch-room__patch-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  background: var(--ui-surface-secondary);
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.patch-room__patch-option:hover {
+  background: var(--ui-surface-tertiary);
+}
+
+.patch-room__patch-option:has(input:checked) {
+  border-color: var(--ui-action-primary);
+  background: var(--fl-info-bg);
+}
+
+.patch-room__patch-option input[type="radio"] {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  cursor: pointer;
+}
+
+.patch-room__patch-option span {
+  flex: 1;
+  line-height: 1.5;
+}
+
+/* Clues Panel */
+.patch-room__clues {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.patch-room__player-clues {
+  padding: 1.5rem;
+}
+
+.patch-room__player-clues h3 {
+  margin-bottom: 1rem;
+}
+
+.patch-room__player-clues ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.patch-room__player-clues li {
+  padding: 1rem;
+  background: var(--ui-surface-secondary);
+  border-radius: 0.5rem;
+}
+
+.patch-room__player-clues.current {
+  border: 2px solid var(--ui-action-primary);
+}
+
+.patch-room__player-clues.sealed {
+  opacity: 0.6;
+}
+
+.patch-room__player-clues li.locked {
+  background: var(--ui-surface-tertiary);
+  opacity: 0.7;
+}
+
+.patch-room__locked-clue {
+  font-style: italic;
+  color: var(--ui-text-secondary);
+}
+
+.patch-room__locked-clue small {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--fl-warning);
+  font-weight: 600;
+}
+
+.patch-room__sealed-clues {
+  padding: 1rem;
+  text-align: center;
+}
+
+.patch-room__sealed-hint {
+  color: var(--ui-text-muted);
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+
+.patch-room__sealed-ids {
+  font-family: monospace;
+  font-size: 0.875rem;
+  color: var(--ui-text-secondary);
+}
+
+/* Debrief Screen */
+.patch-room__debrief {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.patch-room__debrief header {
+  text-align: center;
+}
+
+.patch-room__debrief h1 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.patch-room__result-summary {
+  font-size: 1.125rem;
+  color: var(--ui-text-secondary);
+}
+
+.patch-room__stats {
+  padding: 1.5rem;
+}
+
+.patch-room__stats h2 {
+  margin-bottom: 1rem;
+}
+
+.patch-room__stats dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+.patch-room__stats dt {
+  font-weight: 600;
+  color: var(--ui-text-secondary);
+}
+
+.patch-room__stats dd {
+  margin: 0;
+  color: var(--ui-text-primary);
+  font-weight: 600;
+}
+
+.patch-room__timeline {
+  padding: 1.5rem;
+}
+
+.patch-room__timeline h2 {
+  margin-bottom: 1rem;
+}
+
+.patch-room__timeline ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.patch-room__timeline li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem;
+  background: var(--ui-surface-secondary);
+  border-radius: 0.5rem;
+}
+
+.patch-room__timeline-time {
+  flex-shrink: 0;
+  font-family: monospace;
+  font-weight: 600;
+  color: var(--ui-primary);
+  min-width: 4rem;
+}
+
+.patch-room__timeline-details {
+  flex: 1;
+  color: var(--ui-text-primary);
+}
+
+.patch-room__reflection {
+  padding: 1.5rem;
+  background: var(--fl-info-bg);
+}
+
+.patch-room__reflection h2 {
+  margin-bottom: 1rem;
+}
+
+.patch-room__reflection > p {
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.patch-room__reflection ol {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.patch-room__reflection li {
+  padding: 1rem;
+  background: var(--ui-surface-primary);
+  border-radius: 0.5rem;
+  line-height: 1.6;
+}
+
+.patch-room__actions {
+  text-align: center;
+}
+
+/* Touch Targets */
+@media (max-width: 767px) {
+  .fl-btn {
+    min-height: 44px;
+  }
+  
+  .patch-room__tabs button {
+    min-height: 44px;
+  }
+  
+  .patch-room__briefing-line {
+    min-height: 44px;
+  }
+}
