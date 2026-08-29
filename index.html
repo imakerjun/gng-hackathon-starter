@@ -1,14 +1,695 @@
 <!doctype html>
-<html lang="ko" data-theme="duty">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="퇴근한 전문가의 머릿속을 CTA로 열어 12분 안에 관제를 복구하는 팀 시뮬레이션" />
-    <meta name="theme-color" content="#12151c" />
-    <title>당직실</title>
+    <meta name="description" content="크리스토퍼 알렉산더의 7칸 띠 실험. 둘 중 더 살아있게 느껴지는 쪽을 고른다." />
+    <meta name="theme-color" content="#EAEAEC" />
+    <title>살아있는 네모</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Serif:ital,wght@0,600;1,400&display=swap" />
+    <style>
+:root{
+  --paper:#EAEAEC;
+  --surface:#F7F7F8;
+  --ink:#141519;
+  --ink-2:#4A4C55;
+  --ink-3:#83868F;
+  --rule:#C9CACE;
+  --accent:#2233CC;
+  --accent-soft:rgba(34,51,204,.10);
+  --good:#0F6B4F;
+  --bad:#A32B24;
+  --cell-on:#141519;
+  --cell-off:#FCFCFD;
+  --cell-edge:#C9CACE;
+  --shadow:0 1px 0 rgba(20,21,25,.06), 0 12px 28px -20px rgba(20,21,25,.5);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#101116;
+    --surface:#181A20;
+    --ink:#ECEDF0;
+    --ink-2:#A5A8B2;
+    --ink-3:#6F727C;
+    --rule:#2C2F38;
+    --accent:#8FA0FF;
+    --accent-soft:rgba(143,160,255,.13);
+    --good:#4FBF92;
+    --bad:#F08276;
+    --cell-on:#ECEDF0;
+    --cell-off:#14161B;
+    --cell-edge:#3A3D47;
+    --shadow:0 1px 0 rgba(0,0,0,.4), 0 12px 28px -20px #000;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#101116;
+  --surface:#181A20;
+  --ink:#ECEDF0;
+  --ink-2:#A5A8B2;
+  --ink-3:#6F727C;
+  --rule:#2C2F38;
+  --accent:#8FA0FF;
+  --accent-soft:rgba(143,160,255,.13);
+  --good:#4FBF92;
+  --bad:#F08276;
+  --cell-on:#ECEDF0;
+  --cell-off:#14161B;
+  --cell-edge:#3A3D47;
+  --shadow:0 1px 0 rgba(0,0,0,.4), 0 12px 28px -20px #000;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"IBM Plex Sans KR","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-weight:400;
+  font-size:15px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{
+  max-width:640px;
+  margin:0 auto;
+  padding:clamp(28px,6vw,56px) clamp(18px,5vw,28px) 72px;
+  display:flex;
+  flex-direction:column;
+  gap:34px;
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- masthead ---------- */
+.masthead{display:flex;flex-direction:column;gap:14px}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+}
+.eyebrow .dot{width:3px;height:3px;border-radius:50%;background:var(--rule)}
+h1{
+  margin:0;
+  font-family:"IBM Plex Serif","IBM Plex Sans KR",serif;
+  font-weight:600;
+  font-size:clamp(30px,7vw,42px);
+  line-height:1.12;
+  letter-spacing:-.02em;
+  text-wrap:balance;
+}
+.deck{
+  margin:0;
+  max-width:52ch;
+  color:var(--ink-2);
+  font-weight:300;
+  font-size:15px;
+}
+.deck b{font-weight:500;color:var(--ink)}
+.rule{height:1px;background:var(--rule);border:0;margin:0}
+
+/* ---------- progress rail ---------- */
+.rail{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.ticks{display:flex;gap:4px;flex:1}
+.tick{
+  height:14px;flex:1;border-radius:1px;
+  background:var(--rule);
+  transition:background .3s ease, transform .3s ease;
+}
+.tick.hit{background:var(--good)}
+.tick.miss{background:var(--bad)}
+.tick.now{background:var(--accent);transform:scaleY(1.5)}
+.railnum{
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.06em;
+  color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.railnum b{color:var(--ink);font-weight:500}
+
+/* ---------- question ---------- */
+.prompt{
+  font-family:"IBM Plex Serif",serif;font-style:italic;font-weight:400;
+  font-size:19px;color:var(--ink-2);margin:0;text-align:center;
+}
+.arena{display:flex;flex-direction:column;gap:14px}
+
+.card{
+  position:relative;
+  display:block;width:100%;text-align:left;
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-radius:3px;
+  padding:20px 20px 14px;
+  cursor:pointer;
+  font:inherit;color:inherit;
+  transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.card:hover:not(:disabled){border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.card:disabled{cursor:default}
+.card.chosen{border-color:var(--accent)}
+.card.win{border-color:var(--good)}
+.card.lose{border-color:var(--bad)}
+
+.card .key{
+  position:absolute;top:-1px;left:-1px;
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;
+  padding:3px 7px;color:var(--ink-3);
+  border:1px solid var(--rule);border-radius:3px 0 3px 0;
+  background:var(--paper);
+}
+.card.chosen .key,.card.win .key,.card.lose .key{color:var(--ink)}
+
+/* strip */
+.strip{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  border:1px solid var(--cell-edge);
+  border-radius:2px;overflow:hidden;
+  margin-top:4px;
+}
+.cell{aspect-ratio:1.35/1;background:var(--cell-off);border-right:1px solid var(--cell-edge)}
+.cell:last-child{border-right:0}
+.cell.on{background:var(--cell-on)}
+
+.arcs{display:block;width:100%;height:auto;margin-top:2px;overflow:visible}
+.arcs path{
+  fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;
+  opacity:.85;
+  stroke-dasharray:1;stroke-dashoffset:1;
+  animation:draw .42s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+.verdictrow{
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  margin-top:10px;min-height:20px;
+}
+.tally{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.04em;
+  color:var(--accent);opacity:0;transition:opacity .3s ease .35s;
+}
+.tally.show{opacity:1}
+.tally b{font-weight:600}
+.stamp{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+  opacity:0;transition:opacity .25s ease;
+}
+.stamp.show{opacity:1}
+.stamp.win{color:var(--good)}
+.stamp.lose{color:var(--bad)}
+
+/* ---------- footer of round ---------- */
+.after{
+  display:flex;flex-direction:column;gap:16px;
+  border-top:1px solid var(--rule);padding-top:18px;
+}
+.after[hidden]{display:none}
+.explain{margin:0;color:var(--ink-2);font-size:14px;font-weight:300}
+.explain b{color:var(--ink);font-weight:500}
+.explain .num{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-weight:600}
+
+button.act{
+  font:inherit;font-weight:500;font-size:14px;
+  padding:11px 22px;border-radius:2px;cursor:pointer;
+  background:var(--ink);color:var(--paper);border:1px solid var(--ink);
+  transition:opacity .15s ease, transform .15s ease;
+  align-self:flex-start;
+}
+button.act:hover{opacity:.85}
+button.act:active{transform:translateY(1px)}
+button.act:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button.ghost{
+  background:transparent;color:var(--ink-2);border:1px solid var(--rule);
+}
+button.ghost:hover{color:var(--ink);border-color:var(--ink-3);opacity:1}
+.actrow{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- intro / result ---------- */
+.panel{
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+  padding:clamp(20px,5vw,30px);
+  display:flex;flex-direction:column;gap:18px;
+}
+.sample{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.sample figure{margin:0;flex:1;min-width:150px;display:flex;flex-direction:column;gap:7px}
+.sample figcaption{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);
+}
+.sample figcaption b{color:var(--accent);font-weight:600}
+
+.score{
+  display:flex;align-items:baseline;gap:12px;
+  font-family:"IBM Plex Mono",monospace;
+}
+.score .big{font-size:56px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.score .of{font-size:16px;color:var(--ink-3)}
+.grade{
+  font-family:"IBM Plex Serif",serif;font-size:22px;font-weight:600;margin:0;
+}
+.note{margin:0;color:var(--ink-2);font-size:14px;font-weight:300}
+
+/* ---------- codex ---------- */
+.codex{display:flex;flex-direction:column;gap:0}
+.crow{
+  display:grid;grid-template-columns:26px 1fr 62px;
+  gap:14px;align-items:center;
+  padding:7px 0;border-bottom:1px solid var(--rule);
+}
+.crow:last-child{border-bottom:0}
+.crow .rank,.crow .val{
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-3);
+  font-variant-numeric:tabular-nums;
+}
+.crow .val{text-align:right;color:var(--ink-2)}
+.crow .val b{color:var(--ink);font-weight:600}
+.crow .strip{margin-top:0}
+.crow .cell{aspect-ratio:2.6/1}
+.cgroup{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-3);
+  padding:16px 0 5px;border-bottom:1px solid var(--ink-3);margin-top:6px;
+}
+
+.colophon{
+  font-size:12.5px;color:var(--ink-3);font-weight:300;
+  border-top:1px solid var(--rule);padding-top:16px;margin:0;
+}
+.colophon em{font-family:"IBM Plex Serif",serif}
+
+[hidden]{display:none !important}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  .arcs path{stroke-dashoffset:0}
+}
+</style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <span>35 strips</span><span class="dot"></span>
+      <span>7 cells</span><span class="dot"></span>
+      <span>3 black</span>
+    </div>
+    <h1>살아있는 네모</h1>
+    <p class="deck">
+      크리스토퍼 알렉산더는 검은 칸 3개짜리 7칸 띠 <b>35개</b>를 사람들에게 보여주고
+      “어느 쪽이 더 살아있게 느껴지는가”를 물었다. 답의 순서는 놀랍도록 일치했고,
+      그 순서는 띠 안에 숨은 <b>국소 대칭</b>의 개수와 거의 정확히 겹쳤다.
+      당신의 눈도 같은 것을 보는지 확인해 보자.
+    </p>
+  </header>
+
+  <!-- ============ INTRO ============ -->
+  <section id="intro" class="panel">
+    <div class="sample">
+      <figure>
+        <div class="strip" id="demoA"><span class="cell"></span><span class="cell on"></span><span class="cell"></span><span class="cell on"></span><span class="cell"></span><span class="cell on"></span><span class="cell"></span></div>
+        <svg class="arcs" id="demoArcsA" viewBox="0 0 700 92" aria-hidden="true"><path d="M 50 0 Q 150 50 250 0" pathLength="1" style="animation-delay: 0s;"></path><path d="M 150 0 Q 250 50 350 0" pathLength="1" style="animation-delay: 0.06s;"></path><path d="M 250 0 Q 350 50 450 0" pathLength="1" style="animation-delay: 0.12s;"></path><path d="M 350 0 Q 450 50 550 0" pathLength="1" style="animation-delay: 0.18s;"></path><path d="M 450 0 Q 550 50 650 0" pathLength="1" style="animation-delay: 0.24s;"></path><path d="M 50 0 Q 250 98 450 0" pathLength="1" style="animation-delay: 0.3s;"></path><path d="M 150 0 Q 350 98 550 0" pathLength="1" style="animation-delay: 0.36s;"></path><path d="M 250 0 Q 450 98 650 0" pathLength="1" style="animation-delay: 0.42s;"></path><path d="M 50 0 Q 350 146 650 0" pathLength="1" style="animation-delay: 0.48s;"></path></svg>
+        <figcaption>국소 대칭 <b>9</b>개</figcaption>
+      </figure>
+      <figure>
+        <div class="strip" id="demoB"><span class="cell"></span><span class="cell on"></span><span class="cell on"></span><span class="cell"></span><span class="cell on"></span><span class="cell"></span><span class="cell"></span></div>
+        <svg class="arcs" id="demoArcsB" viewBox="0 0 700 92" aria-hidden="true"><path d="M 150 0 Q 200 26 250 0" pathLength="1" style="animation-delay: 0s;"></path><path d="M 550 0 Q 600 26 650 0" pathLength="1" style="animation-delay: 0.06s;"></path><path d="M 250 0 Q 350 50 450 0" pathLength="1" style="animation-delay: 0.12s;"></path><path d="M 350 0 Q 450 50 550 0" pathLength="1" style="animation-delay: 0.18s;"></path><path d="M 50 0 Q 200 74 350 0" pathLength="1" style="animation-delay: 0.24s;"></path></svg>
+        <figcaption>국소 대칭 <b>5</b>개</figcaption>
+      </figure>
+    </div>
+    <p class="note">
+      국소 대칭이란 띠에서 <b>연속된 칸을 잘라냈을 때 좌우가 뒤집어도 똑같은 조각</b>을 말한다.
+      위 곡선 하나하나가 그런 조각 하나다. 조각이 많이 겹쳐 쌓일수록 사람들은 그 띠를 더
+      살아있다고 느꼈다.
+    </p>
+    <div class="actrow">
+      <button class="act" id="startBtn">12판 시작</button>
+      <button class="act ghost" id="codexBtn">35개 전부 보기</button>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" hidden="">
+    <div class="rail" style="margin-bottom:26px">
+      <div class="ticks" id="ticks"></div>
+      <div class="railnum"><b id="scoreNum">0</b> / <span id="roundNum">1</span></div>
+    </div>
+
+    <p class="prompt" id="prompt">둘 중 더 <em>살아있게</em> 느껴지는 쪽은?</p>
+
+    <div class="arena" id="arena" style="margin-top:20px">
+      <button class="card" id="cardA" type="button">
+        <span class="key">1</span>
+        <div class="strip" id="stripA"></div>
+        <svg class="arcs" id="arcsA" viewBox="0 0 700 92" aria-hidden="true"></svg>
+        <div class="verdictrow">
+          <span class="tally" id="tallyA"></span>
+          <span class="stamp" id="stampA"></span>
+        </div>
+      </button>
+      <button class="card" id="cardB" type="button">
+        <span class="key">2</span>
+        <div class="strip" id="stripB"></div>
+        <svg class="arcs" id="arcsB" viewBox="0 0 700 92" aria-hidden="true"></svg>
+        <div class="verdictrow">
+          <span class="tally" id="tallyB"></span>
+          <span class="stamp" id="stampB"></span>
+        </div>
+      </button>
+    </div>
+
+    <div class="after" id="after" hidden="" style="margin-top:22px">
+      <p class="explain" id="explain"></p>
+      <button class="act" id="nextBtn">다음</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="result" class="panel" hidden="">
+    <div class="score">
+      <span class="big" id="finalScore">0</span>
+      <span class="of">/ 12 판</span>
+    </div>
+    <h2 class="grade" id="grade"></h2>
+    <p class="note" id="verdictNote"></p>
+    <hr class="rule">
+    <p class="note" id="breakdown"></p>
+    <div class="actrow">
+      <button class="act" id="againBtn">다시 하기</button>
+      <button class="act ghost" id="codexBtn2">35개 전부 보기</button>
+    </div>
+  </section>
+
+  <!-- ============ CODEX ============ -->
+  <section id="codex" hidden="">
+    <div class="masthead" style="gap:10px;margin-bottom:20px">
+      <div class="eyebrow"><span>the full set</span></div>
+      <h1 style="font-size:clamp(24px,5.5vw,32px)">35개 전부</h1>
+      <p class="deck">국소 대칭이 많은 순으로. 알렉산더의 실험에서 위쪽 띠일수록 더 살아있다고 답한 사람이 많았다.</p>
+    </div>
+    <div class="codex" id="codexList"></div>
+    <div class="actrow" style="margin-top:26px">
+      <button class="act" id="backBtn">돌아가기</button>
+    </div>
+  </section>
+
+  <p class="colophon">
+    출처 — Christopher Alexander, <em>The Nature of Order, Book One: The Phenomenon of Life</em>.
+    띠는 7칸 중 검은 칸 3개인 모든 조합 35가지이며, 국소 대칭 개수는 길이 2 이상인 모든 연속 구간 중
+    회문(팰린드롬)인 것의 수로 계산했다.
+  </p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 데이터: 7칸 중 검은 칸 3개 = 35가지 ---------- */
+  function buildStrips(){
+    var out=[];
+    for(var a=0;a<7;a++)for(var b=a+1;b<7;b++)for(var c=b+1;c<7;c++){
+      var s=[0,0,0,0,0,0,0]; s[a]=1;s[b]=1;s[c]=1;
+      out.push(s);
+    }
+    return out;
+  }
+
+  /* 길이 2 이상인 모든 연속 구간 중 회문인 것 */
+  function symmetries(s){
+    var segs=[],n=s.length;
+    for(var L=2;L<=n;L++){
+      for(var i=0;i+L<=n;i++){
+        var pal=true;
+        for(var k=0;k<L>>1;k++){ if(s[i+k]!==s[i+L-1-k]){pal=false;break;} }
+        if(pal) segs.push({i:i,L:L});
+      }
+    }
+    return segs;
+  }
+
+  var STRIPS=buildStrips().map(function(s,idx){
+    var segs=symmetries(s);
+    return {id:idx, cells:s, segs:segs, n:segs.length};
+  });
+
+  /* ---------- 렌더 ---------- */
+  function paintStrip(el,cells){
+    el.innerHTML="";
+    for(var i=0;i<cells.length;i++){
+      var d=document.createElement("span");
+      d.className="cell"+(cells[i]?" on":"");
+      el.appendChild(d);
+    }
+  }
+
+  var LANE=[0,0,13,25,37,49,61,73]; // 인덱스 = 구간 길이
+  function paintArcs(svg,segs,animate){
+    svg.innerHTML="";
+    var ordered=segs.slice().sort(function(p,q){return p.L-q.L||p.i-q.i;});
+    ordered.forEach(function(sg,k){
+      var x1=(sg.i+0.5)*100, x2=(sg.i+sg.L-0.5)*100, d=LANE[sg.L];
+      var p=document.createElementNS("http://www.w3.org/2000/svg","path");
+      p.setAttribute("d","M "+x1+" 0 Q "+((x1+x2)/2)+" "+(2*d)+" "+x2+" 0");
+      p.setAttribute("pathLength","1");
+      if(animate){ p.style.animationDelay=(0.06*k)+"s"; }
+      else { p.style.animation="none"; p.style.strokeDashoffset="0"; }
+      svg.appendChild(p);
+    });
+  }
+  function clearArcs(svg){ svg.innerHTML=""; }
+
+  /* ---------- 인트로 데모 ---------- */
+  var demoHigh=STRIPS.filter(function(s){return s.n===9;})[1] || STRIPS[0]; // 교대 패턴
+  var demoLow =STRIPS.filter(function(s){return s.n===5;})[0];
+  paintStrip(document.getElementById("demoA"),demoHigh.cells);
+  paintStrip(document.getElementById("demoB"),demoLow.cells);
+  paintArcs(document.getElementById("demoArcsA"),demoHigh.segs,true);
+  paintArcs(document.getElementById("demoArcsB"),demoLow.segs,true);
+
+  /* ---------- 게임 ---------- */
+  var ROUNDS=12;
+  var GAPS=[3,4,2,3,2,2,1,2,1,1,1,1]; // 난이도 상승 곡선
+  var deck=[], round=0, score=0, results=[], locked=true, current=null;
+
+  var el={
+    intro:document.getElementById("intro"),
+    game:document.getElementById("game"),
+    result:document.getElementById("result"),
+    codex:document.getElementById("codex"),
+    ticks:document.getElementById("ticks"),
+    scoreNum:document.getElementById("scoreNum"),
+    roundNum:document.getElementById("roundNum"),
+    cardA:document.getElementById("cardA"),
+    cardB:document.getElementById("cardB"),
+    stripA:document.getElementById("stripA"),
+    stripB:document.getElementById("stripB"),
+    arcsA:document.getElementById("arcsA"),
+    arcsB:document.getElementById("arcsB"),
+    tallyA:document.getElementById("tallyA"),
+    tallyB:document.getElementById("tallyB"),
+    stampA:document.getElementById("stampA"),
+    stampB:document.getElementById("stampB"),
+    after:document.getElementById("after"),
+    explain:document.getElementById("explain"),
+    nextBtn:document.getElementById("nextBtn"),
+    prompt:document.getElementById("prompt")
+  };
+
+  function pickPair(gap){
+    var pool=[];
+    for(var i=0;i<STRIPS.length;i++)for(var j=0;j<STRIPS.length;j++){
+      if(STRIPS[i].n-STRIPS[j].n===gap) pool.push([STRIPS[i],STRIPS[j]]);
+    }
+    return pool;
+  }
+
+  function buildDeck(){
+    var seen={}, list=[];
+    for(var r=0;r<ROUNDS;r++){
+      var gap=GAPS[r], pool=pickPair(gap), pair=null, tries=0;
+      if(!pool.length){ pool=pickPair(1); }
+      while(tries++<80){
+        var cand=pool[Math.floor(Math.random()*pool.length)];
+        var key=cand[0].id+"-"+cand[1].id;
+        if(!seen[key]){ seen[key]=1; pair=cand; break; }
+      }
+      if(!pair) pair=pool[Math.floor(Math.random()*pool.length)];
+      // 화면에서 위/아래 무작위 배치
+      list.push(Math.random()<0.5 ? {top:pair[0],bot:pair[1]} : {top:pair[1],bot:pair[0]});
+    }
+    return list;
+  }
+
+  function buildTicks(){
+    el.ticks.innerHTML="";
+    for(var i=0;i<ROUNDS;i++){
+      var t=document.createElement("span");
+      t.className="tick";
+      el.ticks.appendChild(t);
+    }
+  }
+  function markTicks(){
+    var kids=el.ticks.children;
+    for(var i=0;i<ROUNDS;i++){
+      kids[i].className="tick"+(results[i]===true?" hit":results[i]===false?" miss":i===round?" now":"");
+    }
+  }
+
+  function resetCard(card,tally,stamp,arcs){
+    card.className="card";
+    card.disabled=false;
+    tally.textContent=""; tally.className="tally";
+    stamp.textContent=""; stamp.className="stamp";
+    clearArcs(arcs);
+  }
+
+  function showRound(){
+    current=deck[round];
+    resetCard(el.cardA,el.tallyA,el.stampA,el.arcsA);
+    resetCard(el.cardB,el.tallyB,el.stampB,el.arcsB);
+    paintStrip(el.stripA,current.top.cells);
+    paintStrip(el.stripB,current.bot.cells);
+    el.after.hidden=true;
+    el.roundNum.textContent=(round+1);
+    el.scoreNum.textContent=score;
+    markTicks();
+    locked=false;
+  }
+
+  function choose(which){
+    if(locked) return;
+    locked=true;
+    var top=current.top, bot=current.bot;
+    var winner = top.n>bot.n ? "A" : "B";
+    var correct = which===winner;
+    results[round]=correct;
+    if(correct) score++;
+
+    paintArcs(el.arcsA,top.segs,true);
+    paintArcs(el.arcsB,bot.segs,true);
+    el.tallyA.textContent="국소 대칭 "+top.n+"개"; el.tallyA.className="tally show";
+    el.tallyB.textContent="국소 대칭 "+bot.n+"개"; el.tallyB.className="tally show";
+
+    el.cardA.disabled=true; el.cardB.disabled=true;
+    var winCard = winner==="A"?el.cardA:el.cardB;
+    var winStamp= winner==="A"?el.stampA:el.stampB;
+    var pickCard= which==="A"?el.cardA:el.cardB;
+    var pickStamp=which==="A"?el.stampA:el.stampB;
+
+    winCard.classList.add("win");
+    winStamp.textContent="더 살아있음"; winStamp.className="stamp win show";
+    if(!correct){
+      pickCard.classList.add("lose");
+      pickStamp.textContent="당신의 선택"; pickStamp.className="stamp lose show";
+    }
+
+    var hi=Math.max(top.n,bot.n), lo=Math.min(top.n,bot.n);
+    el.explain.innerHTML = (correct
+      ? "<b>맞혔다.</b> "
+      : "<b>빗나갔다.</b> ")
+      + "위 곡선이 국소 대칭 하나하나다. 정답 쪽은 <span class='num'>"+hi+"</span>개, 반대쪽은 <span class='num'>"+lo+"</span>개."
+      + (hi-lo===1 ? " 한 개 차이 — 실험 참가자들도 이런 쌍에서는 자주 갈렸다." : "");
+    el.scoreNum.textContent=score;
+    markTicks();
+    el.after.hidden=false;
+    el.nextBtn.textContent = (round===ROUNDS-1) ? "결과 보기" : "다음";
+    el.nextBtn.focus();
+  }
+
+  function next(){
+    round++;
+    if(round>=ROUNDS){ finish(); return; }
+    showRound();
+  }
+
+  function finish(){
+    el.game.hidden=true;
+    el.result.hidden=false;
+    document.getElementById("finalScore").textContent=score;
+    var pct=Math.round(score/ROUNDS*100);
+    var g,note;
+    if(pct>=92){ g="눈이 먼저 세고 있었다."; note="세는 법을 배우지 않고도 당신은 대칭의 수를 읽었다. 알렉산더가 실험에서 본 것이 정확히 이 일치다."; }
+    else if(pct>=75){ g="대체로 같은 것을 보고 있다."; note="큰 차이는 거의 다 잡아냈다. 어긋난 곳은 대개 한 개 차이 나는 쌍이었을 것이다."; }
+    else if(pct>=50){ g="반쯤은 겹친다."; note="확실한 차이는 보이지만 미세한 차이에서는 갈렸다. 곡선을 몇 번 더 보고 나면 눈이 바뀐다."; }
+    else{ g="아직 다른 것을 보고 있다."; note="당신은 대칭이 아니라 다른 무언가 — 균형이나 리듬 — 로 고르고 있을 가능성이 높다. 그것도 답이 없는 얘기는 아니다."; }
+    document.getElementById("grade").textContent=g;
+    document.getElementById("verdictNote").textContent=note;
+
+    var easy=0,easyT=0,hard=0,hardT=0;
+    for(var i=0;i<ROUNDS;i++){
+      if(GAPS[i]===1){ hardT++; if(results[i]) hard++; }
+      else { easyT++; if(results[i]) easy++; }
+    }
+    document.getElementById("breakdown").innerHTML=
+      "차이가 뚜렷한 판 <b>"+easy+"/"+easyT+"</b> &nbsp;·&nbsp; 대칭 한 개 차이인 판 <b>"+hard+"/"+hardT+"</b>";
+  }
+
+  function start(){
+    deck=buildDeck(); round=0; score=0; results=[];
+    buildTicks();
+    el.intro.hidden=true; el.result.hidden=true; el.codex.hidden=true;
+    el.game.hidden=false;
+    showRound();
+  }
+
+  /* ---------- 도감 ---------- */
+  function buildCodex(){
+    var list=document.getElementById("codexList");
+    if(list.dataset.built) return;
+    list.dataset.built="1";
+    var sorted=STRIPS.slice().sort(function(a,b){return b.n-a.n || a.id-b.id;});
+    var lastN=null, rank=0;
+    sorted.forEach(function(s){
+      if(s.n!==lastN){
+        lastN=s.n;
+        var h=document.createElement("div");
+        h.className="cgroup";
+        h.textContent="국소 대칭 "+s.n+"개";
+        list.appendChild(h);
+      }
+      rank++;
+      var row=document.createElement("div");
+      row.className="crow";
+      var r=document.createElement("span"); r.className="rank"; r.textContent=rank;
+      var st=document.createElement("div"); st.className="strip"; paintStrip(st,s.cells);
+      var v=document.createElement("span"); v.className="val"; v.innerHTML="<b>"+s.n+"</b>";
+      row.appendChild(r); row.appendChild(st); row.appendChild(v);
+      list.appendChild(row);
+    });
+  }
+  function showCodex(from){
+    buildCodex();
+    el.codex.dataset.from=from;
+    el.intro.hidden=true; el.game.hidden=true; el.result.hidden=true;
+    el.codex.hidden=false;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  /* ---------- 이벤트 ---------- */
+  el.cardA.addEventListener("click",function(){choose("A");});
+  el.cardB.addEventListener("click",function(){choose("B");});
+  el.nextBtn.addEventListener("click",next);
+  document.getElementById("startBtn").addEventListener("click",start);
+  document.getElementById("againBtn").addEventListener("click",start);
+  document.getElementById("codexBtn").addEventListener("click",function(){showCodex("intro");});
+  document.getElementById("codexBtn2").addEventListener("click",function(){showCodex("result");});
+  document.getElementById("backBtn").addEventListener("click",function(){
+    var from=el.codex.dataset.from||"intro";
+    el.codex.hidden=true;
+    if(from==="result") el.result.hidden=false; else el.intro.hidden=false;
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  document.addEventListener("keydown",function(e){
+    if(el.game.hidden) return;
+    if(e.key==="1"){ e.preventDefault(); choose("A"); }
+    else if(e.key==="2"){ e.preventDefault(); choose("B"); }
+    else if((e.key==="Enter"||e.key===" ") && !el.after.hidden && document.activeElement!==el.nextBtn){
+      e.preventDefault(); next();
+    }
+  });
+})();
+</script>
   </body>
 </html>

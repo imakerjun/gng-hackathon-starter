@@ -3,6 +3,7 @@ import { newCapability } from "./crypto";
 import { cleanDisplayName, parseCode, parseKind } from "./validation";
 import { newCode } from "@experiential/game-duty-desk/domain";
 import { GAME_MANIFESTS } from "../game-registry";
+import gamePage from "../../index.html?raw";
 export { YoilSession } from "./session";
 
 const API_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
@@ -76,6 +77,8 @@ export default {
       return stub.fetch(new Request("https://session.internal/dispatch", { method: request.method, headers, body: request.body, redirect: "manual" }));
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "not_found", message: "API 경로를 찾을 수 없습니다." }, 404);
-    return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
+    return new Response(gamePage, {
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+    });
   },
 } satisfies ExportedHandler<Env>;
