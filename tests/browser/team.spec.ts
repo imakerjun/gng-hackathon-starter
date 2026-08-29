@@ -1,27 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test("three players fill a simulation team and start together", async ({ browser, request }) => {
-  const createdResponse = await request.post("/api/sessions", {
-    data: {
-      kind: "team_simulation",
-      runMode: "team",
-      durationSeconds: 60,
-      teams: [{ id: "alpha", label: "알파", capacity: 3 }],
-    },
-  });
-  expect(createdResponse.ok()).toBe(true);
-  const created = await createdResponse.json() as { teams: Array<{ joinPath: string }> };
-  const pages = await Promise.all(["가", "나", "다"].map(async (name) => {
-    const context = await browser.newContext({ viewport: { width: 320, height: 700 } });
-    const page = await context.newPage();
-    await page.goto(created.teams[0].joinPath);
-    await page.getByLabel("이름").fill(name);
-    await page.getByRole("button", { name: "팀에 들어가기" }).click();
-    return page;
-  }));
-  await expect(pages[0].getByText("3/3")).toBeVisible();
-  await pages[0].getByRole("button", { name: "우리 팀 준비 완료" }).click();
-  await expect(pages[1].getByText("지금 눌러야 할 요일")).toBeVisible({ timeout: 8_000 });
-  await expect(pages[1].getByText("모든 팀 · 1인당")).toBeVisible();
-  for (const page of pages) await page.context().close();
+async function join(page: Page, name: string, code?: string) {
+  await page.goto(code ? `/?code=${code}` : "/");
+  await page.getByLabel("이름").fill(name);
+  if (code) await page.getByRole("button", { name: "코드로 입장" }).click();
+  else await page.getByRole("button", { name: "방 만들기" }).click();
+}
+
+test("two phones get different roles in one room", async ({ browser }) => {
+  const hostContext = await browser.newContext();
+  const guestContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const guest = await guestContext.newPage();
+  await join(host, "민지");
+  const code = (await host.locator(".duty-code").innerText()).trim();
+  expect(code).toHaveLength(4);
+  await join(guest, "하준", code);
+  await expect(host.getByText("하준")).toBeVisible();
+  await expect(host.getByRole("listitem").filter({ hasText: "민지" })).toContainText("현장");
+  await expect(guest.getByRole("listitem").filter({ hasText: "하준" })).toContainText("질문");
+  await hostContext.close();
+  await guestContext.close();
 });

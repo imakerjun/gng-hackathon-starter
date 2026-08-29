@@ -1,0 +1,16 @@
+{
+  "name": "@experiential/game-duty-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/manifest.ts",
+    "./domain": "./src/domain.ts",
+    "./ui": "./src/DutyDesk.tsx",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "@experiential/simulation-kit": "workspace:*",
+    "react": "19.2.8"
+  }
+}

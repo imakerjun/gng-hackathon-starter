@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --config vitest.domain.config.ts && vitest run --config vitest.worker.config.ts",
     "test:browser": "playwright test",
-    "test:browser:full": "YOIL_FULL_E2E=1 playwright test tests/browser/practice-full.spec.ts",
-    "test:browser:scale": "YOIL_LOCAL_SCALE=1 playwright test tests/browser/local-scale.spec.ts --workers=1 --trace=on",
+    "test:browser:full": "DUTY_FULL_E2E=1 playwright test tests/browser/practice-full.spec.ts",
+    "test:browser:scale": "playwright test tests/browser/team.spec.ts --workers=1 --trace=on",
     "test:browser:visual": "playwright test tests/browser/visual.spec.ts --reporter=html",
     "check:game": "vitest run --config vitest.domain.config.ts",
     "check:boundaries": "node scripts/check-boundaries.mjs",
@@ -24,8 +24,7 @@
     "load": "node scripts/load.mjs"
   },
   "dependencies": {
-    "@experiential/game-handoff-lab": "workspace:*",
-    "@experiential/game-yoil-genius": "workspace:*",
+    "@experiential/game-duty-desk": "workspace:*",
     "@experiential/simulation-kit": "workspace:*",
     "@experiential/ui-foundation": "workspace:*",
     "@cloudflare/vite-plugin": "1.51.3",
